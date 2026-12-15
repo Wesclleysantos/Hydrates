@@ -1,5 +1,5 @@
 import { api } from './api'
-import type { Beverage, ConsumptionResponse, DailyGoalResponse, DailyProgress } from '../types/hydration'
+import type { Beverage, ConsumptionHistory, ConsumptionResponse, DailyGoalResponse, DailyProgress } from '../types/hydration'
 
 export async function listBeverages(): Promise<Beverage[]> {
   const { data } = await api.get<Beverage[]>('/bebidas')
@@ -18,5 +18,12 @@ export async function setDailyGoal(quantidade_ml: number): Promise<DailyGoalResp
 
 export async function registerConsumption(bebida_id: number, quantidade_ml: number): Promise<ConsumptionResponse> {
   const { data } = await api.post<ConsumptionResponse>('/consumos', { bebida_id, quantidade_ml })
+  return data
+}
+
+export async function getConsumptionHistory(dataInicio: string, dataFim: string): Promise<ConsumptionHistory> {
+  const { data } = await api.get<ConsumptionHistory>('/consumos/resumo', {
+    params: { data_inicio: dataInicio, data_fim: dataFim },
+  })
   return data
 }

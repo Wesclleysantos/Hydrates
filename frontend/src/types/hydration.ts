@@ -32,3 +32,26 @@ export type ConsumptionResponse = {
   hidratacao_ml: number
   conquistas_desbloqueadas: Array<{ id: number; nome: string }>
 }
+
+export type ConsumptionHistory = {
+  usuario_id: number
+  data_inicio: string
+  data_fim: string
+  datas: string[]
+  bebidas: Array<{
+    bebida_id: number
+    bebida: string
+    dias: Array<{
+      data: string
+      quantidade_ml: number
+      hidratacao_ml: number
+      registros: number
+    }>
+    total_quantidade_ml: number
+    total_hidratacao_ml: number
+    total_registros: number
+  }>
+  total_quantidade_ml: number
+  total_hidratacao_ml: number
+  total_registros: number
+}
