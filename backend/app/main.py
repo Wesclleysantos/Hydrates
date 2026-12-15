@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.usuarios.routes import router as usuarios_router
 from app.bebidas.routes import router as bebidas_router
@@ -10,6 +11,16 @@ from app.conquistas.routes import router as conquistas_router
 app = FastAPI(
     title = settings.APP_NAME,
     debug = settings.APP_DEBUG,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_methods=["*"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(usuarios_router)
