@@ -1,9 +1,10 @@
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, EmailStr, Field
 
 from app.usuarios import controller
+from app.dependencies import obter_usuario_atual
 
 router = APIRouter(
     prefix="/usuarios",
@@ -35,12 +36,37 @@ class LoginUsuario(BaseModel):
     senha: str = Field(min_length=1)
 
 
+class AtualizacaoPerfil(BaseModel):
+    nome: str = Field(min_length=1, max_length=100)
+    email: EmailStr = Field(max_length=255)
+
+
 @router.post("/login")
 def login(dados: LoginUsuario):
     return controller.login_usuario(
         email=str(dados.email),
         senha=dados.senha,
     )
+
+
+@router.put("/me")
+def atualizar_perfil(
+    dados: AtualizacaoPerfil,
+    usuario_id: int = Depends(obter_usuario_atual),
+):
+    try:
+        return controller.atualizar_perfil(
+            usuario_id=usuario_id,
+            nome=dados.nome,
+            email=str(dados.email),
+        )
+    except LookupError as erro:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro)) from erro
+    except ValueError as erro:
+        mensagem = str(erro)
+        if mensagem in {"Este e-mail já está cadastrado.", "Este nome já está cadastrado."}:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=mensagem) from erro
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=mensagem) from erro
 
 
 @router.post("/login/swagger", include_in_schema=False)

@@ -37,9 +37,14 @@ function isWater(beverage: Beverage): boolean {
 }
 
 export default function ConfiguracoesPage() {
-  const { user } = useAuth()
+  const { user, updateProfile } = useAuth()
+  const [profileForm, setProfileForm] = useState({ nome: user?.nome ?? '', email: user?.email ?? '' })
+  const [profileSaving, setProfileSaving] = useState(false)
+  const [profileError, setProfileError] = useState('')
+  const [profileSuccess, setProfileSuccess] = useState('')
   const [form, setForm] = useState<SettingsForm | null>(null)
   const [agenda, setAgenda] = useState<ReminderAgenda | null>(null)
+  const [notificationPermission, setNotificationPermission] = useState<'unsupported' | NotificationPermission>(() => typeof Notification === 'undefined' ? 'unsupported' : Notification.permission)
   const [beverages, setBeverages] = useState<Beverage[]>([])
   const [beveragesLoading, setBeveragesLoading] = useState(true)
   const [beverageName, setBeverageName] = useState('')
@@ -54,6 +59,10 @@ export default function ConfiguracoesPage() {
   const [error, setError] = useState('')
   const [agendaError, setAgendaError] = useState('')
   const [success, setSuccess] = useState('')
+
+  useEffect(() => {
+    setProfileForm({ nome: user?.nome ?? '', email: user?.email ?? '' })
+  }, [user?.nome, user?.email])
 
   useEffect(() => {
     let active = true
@@ -175,6 +184,7 @@ export default function ConfiguracoesPage() {
       })
       setForm(toForm(saved))
       setSuccess('Suas configurações foram salvas.')
+      window.dispatchEvent(new Event('hydrates:reminders-updated'))
       try {
         setAgenda(await getReminderAgenda())
       } catch (requestError) {
@@ -184,6 +194,38 @@ export default function ConfiguracoesPage() {
       setError(getApiErrorMessage(requestError, 'Não foi possível salvar suas configurações.'))
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleProfileSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setProfileError('')
+    setProfileSuccess('')
+    if (!profileForm.nome.trim()) {
+      setProfileError('Informe seu nome.')
+      return
+    }
+
+    setProfileSaving(true)
+    try {
+      await updateProfile(profileForm.nome.trim(), profileForm.email.trim())
+      setProfileSuccess('Seu perfil foi atualizado.')
+    } catch (requestError) {
+      setProfileError(getApiErrorMessage(requestError, 'Não foi possível atualizar seu perfil.'))
+    } finally {
+      setProfileSaving(false)
+    }
+  }
+
+  async function requestNotificationPermission() {
+    if (typeof Notification === 'undefined') {
+      setNotificationPermission('unsupported')
+      return
+    }
+    try {
+      setNotificationPermission(await Notification.requestPermission())
+    } catch {
+      setNotificationPermission(Notification.permission)
     }
   }
 
@@ -243,7 +285,18 @@ export default function ConfiguracoesPage() {
                 ) : (
                   <p className="agenda-empty">{!agenda.lembretes_ativos ? 'Ative os lembretes para montar uma agenda.' : 'Defina uma janela de início e fim para ver os horários.'}</p>
                 )}
-                {!agenda.entrega_implementada && <p className="agenda-disclaimer">Esta é apenas uma prévia. O envio automático de notificações ainda não está implementado.</p>}
+                <div className="notification-delivery-status">
+                  {notificationPermission === 'granted' ? (
+                    <p className="notification-status granted">Notificações do navegador permitidas. Elas chegam nos horários acima enquanto o Hydrates estiver aberto.</p>
+                  ) : notificationPermission === 'default' ? (
+                    <div className="notification-permission"><p>Permita notificações para receber lembretes enquanto o Hydrates estiver aberto.</p><button type="button" onClick={requestNotificationPermission}>Permitir notificações</button></div>
+                  ) : notificationPermission === 'denied' ? (
+                    <p className="notification-status">As notificações estão bloqueadas no navegador. Libere a permissão do site nas configurações do navegador.</p>
+                  ) : (
+                    <p className="notification-status">Este navegador não oferece suporte a notificações.</p>
+                  )}
+                  <p className="agenda-disclaimer">Os lembretes dependem do navegador e não são enviados quando ele está fechado.</p>
+                </div>
               </>
             ) : <div className="dashboard-skeleton agenda-skeleton" aria-label="Carregando agenda" />}
           </section>
@@ -253,11 +306,13 @@ export default function ConfiguracoesPage() {
               <span className="settings-icon soft" aria-hidden="true">○</span>
               <div><p className="card-kicker">SEU PERFIL</p><h2>Conta</h2></div>
             </div>
-            <dl className="account-details">
-              <div><dt>Nome</dt><dd>{user?.nome ?? '—'}</dd></div>
-              <div><dt>E-mail</dt><dd>{user?.email ?? '—'}</dd></div>
-            </dl>
-            <p className="account-readonly-note">Os dados do perfil são exibidos aqui. A API atual não oferece edição de nome ou e-mail.</p>
+            {profileError && <div className="dashboard-alert error profile-alert" role="alert">{profileError}</div>}
+            {profileSuccess && <div className="dashboard-alert success profile-alert" role="status">{profileSuccess}</div>}
+            <form className="profile-form" onSubmit={handleProfileSubmit}>
+              <div className="settings-field"><label htmlFor="profile-name">Nome</label><input id="profile-name" type="text" autoComplete="name" maxLength={100} value={profileForm.nome} onChange={(event) => { setProfileForm((current) => ({ ...current, nome: event.target.value })); setProfileError(''); setProfileSuccess('') }} required /></div>
+              <div className="settings-field"><label htmlFor="profile-email">E-mail</label><input id="profile-email" type="email" autoComplete="email" maxLength={255} value={profileForm.email} onChange={(event) => { setProfileForm((current) => ({ ...current, email: event.target.value })); setProfileError(''); setProfileSuccess('') }} required /></div>
+              <button className="settings-save-button" type="submit" disabled={profileSaving}>{profileSaving ? <><span className="spinner" aria-hidden="true" />Salvando...</> : 'Salvar perfil'}</button>
+            </form>
           </section>
         </div>
       </div>

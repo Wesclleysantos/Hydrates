@@ -17,6 +17,11 @@ export type RegisterPayload = {
   senha: string
 }
 
+export type UpdateProfilePayload = {
+  nome: string
+  email: string
+}
+
 export type RegisterResponse = {
   id: number
   nome: string

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { loginRequest } from '../services/auth'
+import { loginRequest, updateProfileRequest } from '../services/auth'
 import { clearSession, readSession, saveSession } from '../services/authStorage'
 import type { AuthenticatedUser, StoredSession } from '../types/auth'
 
@@ -8,6 +8,7 @@ type AuthContextValue = {
   accessToken: string | null
   isAuthenticated: boolean
   login: (email: string, senha: string) => Promise<void>
+  updateProfile: (nome: string, email: string) => Promise<void>
   logout: () => void
 }
 
@@ -27,6 +28,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveSession(nextSession)
     setSession(nextSession)
   }, [])
+
+  const updateProfile = useCallback(async (nome: string, email: string) => {
+    if (!session) throw new Error('É necessário entrar na conta para atualizar o perfil.')
+    const user = await updateProfileRequest({ nome, email })
+    const nextSession = { ...session, user }
+    saveSession(nextSession)
+    setSession(nextSession)
+  }, [session])
 
   useEffect(() => {
     const handleUnauthorized = () => logout()
@@ -55,8 +64,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     accessToken: session?.accessToken ?? null,
     isAuthenticated: session !== null,
     login,
+    updateProfile,
     logout,
-  }), [session, login, logout])
+  }), [session, login, updateProfile, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

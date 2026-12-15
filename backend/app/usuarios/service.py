@@ -71,3 +71,29 @@ def cadastrar_usuario(
         "idade": idade,
         "pontos": 0,
     }
+
+
+def atualizar_perfil(usuario_id: int, nome: str, email: str):
+    nome = nome.strip()
+    email = email.strip().lower()
+
+    if not nome:
+        raise ValueError("O nome é obrigatório.")
+
+    usuario = repository.buscar_por_id(usuario_id)
+    if not usuario:
+        raise LookupError("Usuário não encontrado.")
+
+    email_existente = repository.buscar_id_por_email(email, excluir_usuario_id=usuario_id)
+    if email_existente:
+        raise ValueError("Este e-mail já está cadastrado.")
+
+    nome_existente = repository.buscar_id_por_nome(nome, excluir_usuario_id=usuario_id)
+    if nome_existente:
+        raise ValueError("Este nome já está cadastrado.")
+
+    return repository.atualizar_perfil(
+        usuario_id=usuario_id,
+        nome=nome,
+        email=email,
+    )

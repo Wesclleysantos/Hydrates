@@ -54,3 +54,11 @@ def login_usuario(email: str, senha: str):
             "pontos": usuario["pontos"],
         },
     }
+
+
+def atualizar_perfil(usuario_id: int, nome: str, email: str):
+    return service.atualizar_perfil(
+        usuario_id=usuario_id,
+        nome=nome,
+        email=email,
+    )
