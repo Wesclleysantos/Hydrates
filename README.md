@@ -52,6 +52,23 @@ npm run dev
 
 Abra `http://localhost:5173`. `VITE_API_URL` deve apontar para a raiz da API, sem acrescentar uma rota específica.
 
+### Aplicativo Android e iOS
+
+O app Expo fica em `mobile/` e mantém o frontend web atual separado. Ele usa Expo Router e TypeScript e oferece suporte ao Android, iOS e web.
+
+```powershell
+cd mobile
+npm ci
+Copy-Item .env.example .env
+npm start
+```
+
+No Expo Go, leia o QR code com o aparelho. Para executar em Android/iOS, use `npm run android` ou `npm run ios` com o emulador/dispositivo configurado. O desenvolvimento e a compilação local de iOS nativo requerem macOS; no Windows, use um iPhone com Expo Go ou um serviço de build remoto. `npm run web` inicia a versão web do app Expo para desenvolvimento; a aplicação web principal continua em `frontend/`.
+
+`EXPO_PUBLIC_API_URL` é a futura URL base para as chamadas do app móvel. O exemplo aponta para o Android Emulator (`10.0.2.2`); em um aparelho físico, use o endereço IP local acessível do computador. Em iOS Simulator, normalmente use `http://localhost:8000`. Use uma URL HTTPS em produção. A integração móvel com a API ainda não foi implementada.
+
+Os identificadores nativos `com.hydrates.mobile` são valores iniciais e devem ser confirmados antes de publicar nas lojas. Os ícones ainda são os assets provisórios do template Expo.
+
 ## Variáveis de ambiente
 
 ### Frontend
