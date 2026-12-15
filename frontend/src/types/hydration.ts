@@ -76,3 +76,23 @@ export type UnlockedAchievement = {
   criterio: string
   desbloqueada_em: string
 }
+
+export type UserHydrationSettings = {
+  usuario_id: number
+  lembretes_ativos: boolean
+  intervalo_lembrete_minutos: number
+  horario_inicio: string | number | null
+  horario_fim: string | number | null
+}
+
+export type UpdateHydrationSettings = {
+  lembretes_ativos: boolean
+  intervalo_lembrete_minutos: number
+  horario_inicio: string | null
+  horario_fim: string | null
+}
+
+export type ReminderAgenda = UserHydrationSettings & {
+  horarios: string[]
+  entrega_implementada: boolean
+}

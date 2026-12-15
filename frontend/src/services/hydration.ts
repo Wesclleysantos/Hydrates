@@ -1,5 +1,5 @@
 import { api } from './api'
-import type { Achievement, Beverage, ConsumptionHistory, ConsumptionResponse, DailyGoalResponse, DailyProgress, UnlockedAchievement } from '../types/hydration'
+import type { Achievement, Beverage, ConsumptionHistory, ConsumptionResponse, DailyGoalResponse, DailyProgress, ReminderAgenda, UnlockedAchievement, UpdateHydrationSettings, UserHydrationSettings } from '../types/hydration'
 
 export async function listBeverages(): Promise<Beverage[]> {
   const { data } = await api.get<Beverage[]>('/bebidas')
@@ -35,5 +35,20 @@ export async function getActiveAchievements(): Promise<Achievement[]> {
 
 export async function getUnlockedAchievements(): Promise<UnlockedAchievement[]> {
   const { data } = await api.get<UnlockedAchievement[]>('/conquistas/usuario')
+  return data
+}
+
+export async function getHydrationSettings(): Promise<UserHydrationSettings> {
+  const { data } = await api.get<UserHydrationSettings>('/configuracoes')
+  return data
+}
+
+export async function updateHydrationSettings(settings: UpdateHydrationSettings): Promise<UserHydrationSettings> {
+  const { data } = await api.put<UserHydrationSettings>('/configuracoes', settings)
+  return data
+}
+
+export async function getReminderAgenda(): Promise<ReminderAgenda> {
+  const { data } = await api.get<ReminderAgenda>('/configuracoes/lembretes/agenda')
   return data
 }
