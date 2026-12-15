@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import PageHeading from '../../components/PageHeading'
 import { useAuth } from '../../contexts/AuthContext'
 import { getApiErrorMessage } from '../../services/apiError'
-import { getHydrationSettings, getReminderAgenda, updateHydrationSettings } from '../../services/hydration'
-import type { ReminderAgenda, UserHydrationSettings } from '../../types/hydration'
+import { createBeverage, getHydrationSettings, getReminderAgenda, listBeverages, removeBeverage, updateHydrationSettings } from '../../services/hydration'
+import type { Beverage, ReminderAgenda, UserHydrationSettings } from '../../types/hydration'
 
 type SettingsForm = {
   lembretes_ativos: boolean
@@ -32,10 +32,22 @@ function toForm(settings: UserHydrationSettings): SettingsForm {
   }
 }
 
+function isWater(beverage: Beverage): boolean {
+  return beverage.nome.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === 'agua'
+}
+
 export default function ConfiguracoesPage() {
   const { user } = useAuth()
   const [form, setForm] = useState<SettingsForm | null>(null)
   const [agenda, setAgenda] = useState<ReminderAgenda | null>(null)
+  const [beverages, setBeverages] = useState<Beverage[]>([])
+  const [beveragesLoading, setBeveragesLoading] = useState(true)
+  const [beverageName, setBeverageName] = useState('')
+  const [hydrationFactor, setHydrationFactor] = useState('')
+  const [addingBeverage, setAddingBeverage] = useState(false)
+  const [removingBeverageId, setRemovingBeverageId] = useState<number | null>(null)
+  const [beverageError, setBeverageError] = useState('')
+  const [beverageSuccess, setBeverageSuccess] = useState('')
   const [loading, setLoading] = useState(true)
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [saving, setSaving] = useState(false)
@@ -60,6 +72,12 @@ export default function ConfiguracoesPage() {
       .catch((requestError: unknown) => {
         if (active) setAgendaError(getApiErrorMessage(requestError, 'Não foi possível carregar a prévia dos lembretes.'))
       })
+    listBeverages()
+      .then((availableBeverages) => { if (active) setBeverages(availableBeverages) })
+      .catch((requestError: unknown) => {
+        if (active) setBeverageError(getApiErrorMessage(requestError, 'Não foi possível carregar a lista de bebidas.'))
+      })
+      .finally(() => { if (active) setBeveragesLoading(false) })
     return () => { active = false }
   }, [loadAttempt])
 
@@ -67,6 +85,63 @@ export default function ConfiguracoesPage() {
     setForm((current) => current ? { ...current, [field]: value } : current)
     setError('')
     setSuccess('')
+  }
+
+  async function refreshBeverages() {
+    const availableBeverages = await listBeverages()
+    setBeverages(availableBeverages)
+    return availableBeverages
+  }
+
+  async function handleAddBeverage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBeverageError('')
+    setBeverageSuccess('')
+    const factor = Number(hydrationFactor)
+    if (!beverageName.trim()) {
+      setBeverageError('Informe o nome da bebida.')
+      return
+    }
+    if (!Number.isFinite(factor) || factor < 0.01 || factor > 1) {
+      setBeverageError('O fator de hidratação deve estar entre 0,01 e 1,00.')
+      return
+    }
+
+    setAddingBeverage(true)
+    try {
+      await createBeverage(beverageName.trim(), factor)
+      setBeverageName('')
+      setHydrationFactor('')
+      setBeverageSuccess('Bebida adicionada à sua lista.')
+      try {
+        await refreshBeverages()
+      } catch (refreshError) {
+        setBeverageError(getApiErrorMessage(refreshError, 'Bebida salva. Não foi possível atualizar a lista.'))
+      }
+    } catch (requestError) {
+      setBeverageError(getApiErrorMessage(requestError, 'Não foi possível adicionar a bebida.'))
+    } finally {
+      setAddingBeverage(false)
+    }
+  }
+
+  async function handleRemoveBeverage(beverage: Beverage) {
+    if (isWater(beverage)) return
+    const confirmed = window.confirm(`Remover ${beverage.nome} da sua lista? Os registros anteriores serão mantidos.`)
+    if (!confirmed) return
+
+    setBeverageError('')
+    setBeverageSuccess('')
+    setRemovingBeverageId(beverage.id)
+    try {
+      await removeBeverage(beverage.id)
+      setBeverages((current) => current.filter((item) => item.id !== beverage.id))
+      setBeverageSuccess(`${beverage.nome} foi removida da sua lista. Os registros anteriores foram mantidos.`)
+    } catch (requestError) {
+      setBeverageError(getApiErrorMessage(requestError, 'Não foi possível remover a bebida.'))
+    } finally {
+      setRemovingBeverageId(null)
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -186,6 +261,37 @@ export default function ConfiguracoesPage() {
           </section>
         </div>
       </div>
+
+      <section className="settings-card beverage-manager-card">
+        <div className="settings-card-heading beverage-manager-heading">
+          <span className="settings-icon soft" aria-hidden="true">◉</span>
+          <div><p className="card-kicker">SUA LISTA DE CONSUMO</p><h2>Gerenciar bebidas</h2><p>Adicione bebidas personalizadas e remova as opções que não usa.</p></div>
+        </div>
+        {beverageError && <div className="dashboard-alert error beverage-alert" role="alert">{beverageError}</div>}
+        {beverageSuccess && <div className="dashboard-alert success beverage-alert" role="status">{beverageSuccess}</div>}
+        <div className="beverage-manager-grid">
+          <form className="beverage-create-form" onSubmit={handleAddBeverage}>
+            <h3>Adicionar bebida</h3>
+            <div className="settings-field"><label htmlFor="new-beverage-name">Nome</label><input id="new-beverage-name" type="text" maxLength={100} placeholder="Ex.: Água de coco" value={beverageName} onChange={(event) => { setBeverageName(event.target.value); setBeverageError(''); setBeverageSuccess('') }} required /></div>
+            <div className="settings-field"><label htmlFor="new-beverage-factor">Fator de hidratação</label><div className="settings-input-with-unit"><input id="new-beverage-factor" type="number" min="0.01" max="1" step="0.01" inputMode="decimal" placeholder="0,80" value={hydrationFactor} onChange={(event) => { setHydrationFactor(event.target.value); setBeverageError(''); setBeverageSuccess('') }} required /><span>de 0,01 a 1,00</span></div><p>Esse valor determina quanto da bebida entra no cálculo de hidratação.</p></div>
+            <button className="settings-save-button" type="submit" disabled={addingBeverage}>{addingBeverage ? <><span className="spinner" aria-hidden="true" />Adicionando...</> : 'Adicionar à minha lista'}</button>
+          </form>
+
+          <div className="beverage-list-panel">
+            <div className="beverage-list-heading"><h3>Bebidas disponíveis</h3><span>{beveragesLoading ? 'Carregando…' : `${beverages.length} ${beverages.length === 1 ? 'opção' : 'opções'}`}</span></div>
+            {beveragesLoading ? <div className="dashboard-skeleton beverage-list-skeleton" aria-label="Carregando bebidas" /> : beverages.length ? (
+              <ul className="managed-beverage-list">
+                {beverages.map((beverage) => {
+                  const protectedWater = isWater(beverage)
+                  const factor = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 }).format(beverage.fator_hidratacao)
+                  return <li key={beverage.id}><span className="managed-beverage-icon" aria-hidden="true">滴</span><div className="managed-beverage-info"><strong>{beverage.nome}</strong><span>{beverage.usuario_id === null ? 'Do catálogo' : 'Adicionada por você'} · {factor} de hidratação</span></div>{protectedWater ? <span className="protected-water">Água protegida</span> : <button className="beverage-remove-button" type="button" onClick={() => handleRemoveBeverage(beverage)} disabled={removingBeverageId === beverage.id}>{removingBeverageId === beverage.id ? 'Removendo…' : 'Remover'}</button>}</li>
+                })}
+              </ul>
+            ) : <div className="beverage-list-empty"><p>Nenhuma bebida disponível. Adicione uma opção para registrar seus consumos.</p></div>}
+          </div>
+        </div>
+        <p className="beverage-manager-note">Água não pode ser removida. Opções do catálogo são ocultadas apenas para sua conta; bebidas que você adicionou são desativadas. Os registros anteriores permanecem no histórico.</p>
+      </section>
     </div>
   )
 }

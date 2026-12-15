@@ -37,3 +37,10 @@ def atualizar_bebida(
         "mensagem": "Bebida atualizada com sucesso.",
         "id": bebida_id,
     }
+
+def remover_bebida(usuario_id: int, bebida_id: int):
+    service.remover_bebida(usuario_id=usuario_id, bebida_id=bebida_id)
+    return {
+        "mensagem": "Bebida removida da sua lista. Os registros anteriores foram mantidos.",
+        "id": bebida_id,
+    }

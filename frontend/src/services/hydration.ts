@@ -1,8 +1,18 @@
 import { api } from './api'
-import type { Achievement, Beverage, ConsumptionHistory, ConsumptionResponse, DailyGoalResponse, DailyProgress, ReminderAgenda, UnlockedAchievement, UpdateHydrationSettings, UserHydrationSettings } from '../types/hydration'
+import type { Achievement, Beverage, BeverageMutationResponse, ConsumptionHistory, ConsumptionResponse, DailyGoalResponse, DailyProgress, ReminderAgenda, UnlockedAchievement, UpdateHydrationSettings, UserHydrationSettings } from '../types/hydration'
 
 export async function listBeverages(): Promise<Beverage[]> {
   const { data } = await api.get<Beverage[]>('/bebidas')
+  return data
+}
+
+export async function createBeverage(nome: string, fator_hidratacao: number): Promise<BeverageMutationResponse> {
+  const { data } = await api.post<BeverageMutationResponse>('/bebidas', { nome, fator_hidratacao })
+  return data
+}
+
+export async function removeBeverage(bebidaId: number): Promise<BeverageMutationResponse> {
+  const { data } = await api.delete<BeverageMutationResponse>(`/bebidas/${bebidaId}`)
   return data
 }
 

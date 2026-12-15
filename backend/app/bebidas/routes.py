@@ -50,4 +50,18 @@ def atualizar_bebida(
         raise HTTPException(status_code=404, detail=str(erro))
     except ValueError as erro:
         raise HTTPException(status_code=400, detail=str(erro))
-    
+
+@router.delete("/{bebida_id}", tags=["Bebidas"])
+def remover_bebida(
+    bebida_id: int,
+    usuario_id: int = Depends(obter_usuario_atual),
+):
+    try:
+        return controller.remover_bebida(
+            usuario_id=usuario_id,
+            bebida_id=bebida_id,
+        )
+    except LookupError as erro:
+        raise HTTPException(status_code=404, detail=str(erro)) from erro
+    except ValueError as erro:
+        raise HTTPException(status_code=400, detail=str(erro)) from erro

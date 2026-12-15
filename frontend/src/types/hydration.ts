@@ -6,6 +6,11 @@ export type Beverage = {
   activo: boolean
 }
 
+export type BeverageMutationResponse = {
+  mensagem: string
+  id: number
+}
+
 export type DailyProgress = {
   usuario_id: number
   meta_ml: number | null
