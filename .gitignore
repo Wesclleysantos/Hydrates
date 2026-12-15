@@ -10,6 +10,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Logs e testes
 *.log
