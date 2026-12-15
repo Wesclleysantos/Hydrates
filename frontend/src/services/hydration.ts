@@ -1,5 +1,5 @@
 import { api } from './api'
-import type { Beverage, ConsumptionHistory, ConsumptionResponse, DailyGoalResponse, DailyProgress } from '../types/hydration'
+import type { Achievement, Beverage, ConsumptionHistory, ConsumptionResponse, DailyGoalResponse, DailyProgress, UnlockedAchievement } from '../types/hydration'
 
 export async function listBeverages(): Promise<Beverage[]> {
   const { data } = await api.get<Beverage[]>('/bebidas')
@@ -25,5 +25,15 @@ export async function getConsumptionHistory(dataInicio: string, dataFim: string)
   const { data } = await api.get<ConsumptionHistory>('/consumos/resumo', {
     params: { data_inicio: dataInicio, data_fim: dataFim },
   })
+  return data
+}
+
+export async function getActiveAchievements(): Promise<Achievement[]> {
+  const { data } = await api.get<Achievement[]>('/conquistas/')
+  return data
+}
+
+export async function getUnlockedAchievements(): Promise<UnlockedAchievement[]> {
+  const { data } = await api.get<UnlockedAchievement[]>('/conquistas/usuario')
   return data
 }

@@ -55,3 +55,24 @@ export type ConsumptionHistory = {
   total_hidratacao_ml: number
   total_registros: number
 }
+
+export type Achievement = {
+  id: number
+  nome: string
+  descricao: string
+  pontos: number
+  criterio: string
+  ativa: boolean
+  criado_em: string
+}
+
+export type UnlockedAchievement = {
+  id: number
+  usuario_id: number
+  conquista_id: number
+  nome: string
+  descricao: string
+  pontos: number
+  criterio: string
+  desbloqueada_em: string
+}
