@@ -36,6 +36,43 @@ def buscar_por_id(usuario_id: int):
         cursor.close()
         connection.close()
 
+def buscar_hash_senha_por_id(usuario_id: int):
+    connection = get_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT senha_hash FROM usuarios WHERE id = %s LIMIT 1",
+            (usuario_id,),
+        )
+        return cursor.fetchone()
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
+
+def excluir_usuario(usuario_id: int):
+    connection = get_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor()
+        # Consumptions reference beverages with ON DELETE RESTRICT. Remove the
+        # account's history first; the remaining user-owned rows cascade from usuarios.
+        cursor.execute("DELETE FROM consumos WHERE usuario_id = %s", (usuario_id,))
+        cursor.execute("DELETE FROM usuarios WHERE id = %s", (usuario_id,))
+        if cursor.rowcount != 1:
+            raise LookupError("Usuário não encontrado.")
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
+
 def buscar_id_por_email(email: str, excluir_usuario_id: int):
     connection = get_connection()
 

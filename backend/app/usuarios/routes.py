@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, EmailStr, Field
 
@@ -41,6 +41,10 @@ class AtualizacaoPerfil(BaseModel):
     email: EmailStr = Field(max_length=255)
 
 
+class ConfirmacaoExclusao(BaseModel):
+    senha: str = Field(min_length=1)
+
+
 @router.post("/login")
 def login(dados: LoginUsuario):
     return controller.login_usuario(
@@ -67,6 +71,15 @@ def atualizar_perfil(
         if mensagem in {"Este e-mail já está cadastrado.", "Este nome já está cadastrado."}:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=mensagem) from erro
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=mensagem) from erro
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def excluir_conta(
+    dados: ConfirmacaoExclusao,
+    usuario_id: int = Depends(obter_usuario_atual),
+):
+    controller.excluir_usuario(usuario_id=usuario_id, senha=dados.senha)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/login/swagger", include_in_schema=False)

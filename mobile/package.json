@@ -30,7 +30,8 @@
     "android": "node scripts/expo-cli.cjs start --android",
     "ios": "node scripts/expo-cli.cjs start --ios",
     "web": "node scripts/expo-cli.cjs start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eas-build-pre-install": "node scripts/validate-production-config.cjs"
   },
   "private": true
 }

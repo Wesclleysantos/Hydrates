@@ -12,6 +12,7 @@ type AuthContextValue = {
   login: (email: string, senha: string) => Promise<void>;
   register: (nome: string, email: string, senha: string) => Promise<void>;
   updateProfile: (profile: UpdateProfilePayload) => Promise<void>;
+  deleteAccount: (senha: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -45,6 +46,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(nextSession);
   }, [session]);
 
+  const deleteAccount = useCallback(async (senha: string) => {
+    await authService.deleteAccountRequest({ senha });
+    await logout();
+  }, [logout]);
+
   useEffect(() => {
     let active = true;
     readSession()
@@ -62,8 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login,
     register,
     updateProfile,
+    deleteAccount,
     logout,
-  }), [session, isLoading, login, register, updateProfile, logout]);
+  }), [session, isLoading, login, register, updateProfile, deleteAccount, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { Linking, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Beverage, ReminderAgenda, UserHydrationSettings } from '@hydrates/shared';
 import ScreenLayout from '@/components/ScreenLayout';
 import AuthField from '@/components/AuthField';
@@ -11,6 +12,8 @@ import { cancelHydrationReminders, getReminderPermission, scheduleHydrationRemin
 import { getApiErrorMessage } from '@hydrates/shared';
 
 type ReminderForm = { lembretes_ativos: boolean; intervalo: string; inicio: string; fim: string };
+
+const privacyPolicyUrl = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL?.trim();
 
 function normalizeTime(value: string | number | null): string {
   if (value === null) return '';
@@ -35,7 +38,7 @@ function isWater(beverage: Beverage): boolean {
 }
 
 export default function SettingsScreen() {
-  const { user, updateProfile, logout } = useAuth();
+  const { user, updateProfile, logout, deleteAccount } = useAuth();
   const [profile, setProfile] = useState({ nome: user?.nome ?? '', email: user?.email ?? '' });
   const [reminders, setReminders] = useState<ReminderForm | null>(null);
   const [agenda, setAgenda] = useState<ReminderAgenda | null>(null);
@@ -48,8 +51,30 @@ export default function SettingsScreen() {
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const [deletionPassword, setDeletionPassword] = useState('');
+  const [deletionError, setDeletionError] = useState('');
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  async function confirmDeleteAccount() {
+    setDeletionError('');
+    if (!deletionPassword) {
+      setDeletionError('Informe sua senha atual para confirmar a exclusão.');
+      return;
+    }
+    setIsDeletingAccount(true);
+    try {
+      await deleteAccount(deletionPassword);
+      setShowDeleteAccount(false);
+      router.replace({ pathname: '/(auth)/login', params: { deleted: '1' } });
+    } catch (requestError) {
+      setDeletionError(getApiErrorMessage(requestError, 'Não foi possível excluir sua conta. Tente novamente.'));
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  }
 
   useEffect(() => setProfile({ nome: user?.nome ?? '', email: user?.email ?? '' }), [user?.nome, user?.email]);
 
@@ -225,6 +250,17 @@ export default function SettingsScreen() {
       </View>
 
       <ActionButton title="Sair da conta" secondary onPress={() => { void logout(); }} />
+      <ActionButton title="Excluir minha conta" danger onPress={() => { setDeletionPassword(''); setDeletionError(''); setShowDeleteAccount(true); }} />
+      <View style={styles.privacyCard}>
+        <Text style={styles.kicker}>PRIVACIDADE</Text>
+        <Text style={styles.cardTitle}>Seus dados</Text>
+        <Text style={styles.helper}>Consulte como os dados da conta e do seu histórico são tratados.</Text>
+        {privacyPolicyUrl ? (
+          <Pressable style={styles.privacyLink} onPress={() => { void Linking.openURL(privacyPolicyUrl).catch(() => setError('Não foi possível abrir a política de privacidade.')); }} accessibilityRole="link">
+            <Text style={styles.privacyLinkText}>Ler política de privacidade</Text>
+          </Pressable>
+        ) : <Text style={styles.helper}>O link da política será configurado antes da publicação.</Text>}
+      </View>
 
       <Modal visible={pendingRemoval !== null} transparent animationType="fade" onRequestClose={() => setPendingRemoval(null)}>
         <View style={styles.modalBackdrop}>
@@ -236,6 +272,19 @@ export default function SettingsScreen() {
           </View>
         </View>
       </Modal>
+
+      <Modal visible={showDeleteAccount} transparent animationType="fade" onRequestClose={() => setShowDeleteAccount(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.confirmCard}>
+            <Text style={styles.cardTitle}>Excluir sua conta?</Text>
+            <Text style={styles.description}>Essa ação apaga sua conta e os registros de hidratação associados. Não é possível desfazer. Confirme com sua senha atual.</Text>
+            {deletionError ? <Notice tone="error">{deletionError}</Notice> : null}
+            <AuthField label="Senha atual" value={deletionPassword} onChangeText={setDeletionPassword} autoCapitalize="none" autoComplete="current-password" textContentType="password" secureTextEntry />
+            <ActionButton title="Excluir conta permanentemente" danger onPress={() => { void confirmDeleteAccount(); }} loading={isDeletingAccount} />
+            <ActionButton title="Cancelar" secondary onPress={() => setShowDeleteAccount(false)} disabled={isDeletingAccount} />
+          </View>
+        </View>
+      </Modal>
     </ScreenLayout>
   );
 }
@@ -243,6 +292,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   loading: { marginTop: 20, color: '#82938f', fontSize: 12 },
   card: { marginTop: 20, padding: 19, borderWidth: 1, borderColor: '#e2ece9', borderRadius: 18, backgroundColor: '#ffffff' },
+  privacyCard: { marginTop: 18, padding: 19, borderWidth: 1, borderColor: '#e2ece9', borderRadius: 18, backgroundColor: '#ffffff' },
   kicker: { color: '#45a69a', fontSize: 10, fontWeight: '700', letterSpacing: 1.6 },
   cardTitle: { marginTop: 9, color: '#24504b', fontSize: 18, fontWeight: '700' },
   fieldLabel: { marginTop: 17, marginBottom: 7, color: '#355b56', fontSize: 12, fontWeight: '600' },
@@ -266,6 +316,8 @@ const styles = StyleSheet.create({
   beverageInfo: { flex: 1 },
   beverageName: { color: '#355b56', fontSize: 13, fontWeight: '600' },
   protected: { color: '#82938f', fontSize: 10, fontWeight: '600' },
+  privacyLink: { alignSelf: 'flex-start', marginTop: 14, paddingVertical: 5 },
+  privacyLinkText: { color: '#16877c', fontSize: 13, fontWeight: '700' },
   removeText: { color: '#b94a46', fontSize: 11, fontWeight: '700' },
   description: { marginTop: 8, color: '#718783', fontSize: 13, lineHeight: 19 },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#142d2b99' },

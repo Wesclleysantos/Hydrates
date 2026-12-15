@@ -3,6 +3,7 @@ import AppLayout from './layout/AppLayout'
 import CadastroPage from './pages/Cadastro/CadastroPage'
 import ConquistasPage from './pages/Conquistas/ConquistasPage'
 import ConfiguracoesPage from './pages/Configuracoes/ConfiguracoesPage'
+import DeleteAccountPage from './pages/DeleteAccount/DeleteAccountPage'
 import DashboardPage from './pages/Dashboard/DashboardPage'
 import HistoricoPage from './pages/Historico/HistoricoPage'
 import LoginPage from './pages/Login/LoginPage'
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/metas" element={<MetasPage />} />
           <Route path="/conquistas" element={<ConquistasPage />} />
           <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+          <Route path="/excluir-conta" element={<DeleteAccountPage />} />
         </Route>
       </Route>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />

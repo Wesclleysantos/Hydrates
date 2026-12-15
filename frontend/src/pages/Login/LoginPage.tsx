@@ -11,6 +11,7 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const state = location.state as LocationState | null
+  const accountDeleted = new URLSearchParams(location.search).get('deleted') === '1'
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [error, setError] = useState('')
@@ -35,6 +36,7 @@ export default function LoginPage() {
     <AuthLayout>
       <AuthCard eyebrow="QUE BOM TER VOCÊ DE VOLTA" title="Entre na sua conta" description="Acesse seu espaço e continue cuidando de você." footer={<>Ainda não tem uma conta? <Link to="/cadastro">Criar conta</Link></>}>
         {state?.registrationSuccess && <div className="form-notice success" role="status">Cadastro realizado! Entre com seu e-mail e senha para continuar.</div>}
+        {accountDeleted && <div className="form-notice success" role="status">Sua conta e os dados associados foram excluídos.</div>}
         {error && <div className="form-notice error" role="alert">{error}</div>}
         <form className="auth-form" onSubmit={handleSubmit}>
           <AuthField id="email" name="email" label="E-mail" type="email" autoComplete="email" placeholder="voce@exemplo.com" required maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} />

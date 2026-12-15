@@ -62,3 +62,11 @@ def atualizar_perfil(usuario_id: int, nome: str, email: str):
         nome=nome,
         email=email,
     )
+
+def excluir_usuario(usuario_id: int, senha: str):
+    try:
+        service.excluir_usuario(usuario_id=usuario_id, senha=senha)
+    except LookupError as error:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error)) from error

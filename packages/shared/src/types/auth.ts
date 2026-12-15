@@ -22,6 +22,10 @@ export type UpdateProfilePayload = {
   email: string;
 };
 
+export type DeleteAccountPayload = {
+  senha: string;
+};
+
 export type RegisterResponse = {
   id: number;
   nome: string;

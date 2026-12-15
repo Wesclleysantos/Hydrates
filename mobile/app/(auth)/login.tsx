@@ -8,7 +8,7 @@ import { getApiErrorMessage } from '@hydrates/shared';
 
 export default function LoginScreen() {
   const { login } = useAuth();
-  const params = useLocalSearchParams<{ registered?: string }>();
+  const params = useLocalSearchParams<{ registered?: string; deleted?: string }>();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [error, setError] = useState('');
@@ -31,6 +31,7 @@ export default function LoginScreen() {
     <ScreenLayout eyebrow="QUE BOM TER VOCÊ DE VOLTA" title="Entre na sua conta." description="Acesse seu espaço e continue cuidando de você.">
       <View style={styles.form}>
         {params.registered === '1' ? <Text style={styles.success} accessibilityRole="alert">Cadastro realizado. Entre com seu e-mail e senha.</Text> : null}
+        {params.deleted === '1' ? <Text style={styles.success} accessibilityRole="alert">Sua conta e os dados associados foram excluídos.</Text> : null}
         {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
         <AuthField label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" placeholder="voce@exemplo.com" maxLength={255} returnKeyType="next" />
         <AuthField label="Senha" value={senha} onChangeText={setSenha} autoCapitalize="none" autoComplete="current-password" textContentType="password" placeholder="Sua senha" secureTextEntry returnKeyType="done" onSubmitEditing={handleSubmit} />

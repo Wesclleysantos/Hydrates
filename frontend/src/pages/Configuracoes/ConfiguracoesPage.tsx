@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import PageHeading from '../../components/PageHeading'
+import DeleteAccountPanel from '../../components/account/DeleteAccountPanel'
 import { useAuth } from '../../contexts/AuthContext'
 import { getApiErrorMessage } from '../../services/apiError'
 import { createBeverage, getHydrationSettings, getReminderAgenda, listBeverages, removeBeverage, updateHydrationSettings } from '../../services/hydration'
@@ -347,6 +348,7 @@ export default function ConfiguracoesPage() {
         </div>
         <p className="beverage-manager-note">Água não pode ser removida. Opções do catálogo são ocultadas apenas para sua conta; bebidas que você adicionou são desativadas. Os registros anteriores permanecem no histórico.</p>
       </section>
+      <div className="account-delete-settings-link"><DeleteAccountPanel /></div>
     </div>
   )
 }

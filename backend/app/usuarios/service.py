@@ -97,3 +97,11 @@ def atualizar_perfil(usuario_id: int, nome: str, email: str):
         nome=nome,
         email=email,
     )
+
+def excluir_usuario(usuario_id: int, senha: str):
+    usuario = repository.buscar_hash_senha_por_id(usuario_id)
+    if not usuario:
+        raise LookupError("Usuário não encontrado.")
+    if not verificar_senha(senha, usuario["senha_hash"]):
+        raise ValueError("A senha informada está incorreta.")
+    repository.excluir_usuario(usuario_id)

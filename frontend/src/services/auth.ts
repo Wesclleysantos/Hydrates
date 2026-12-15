@@ -6,3 +6,4 @@ const authService = createAuthService(api);
 export const loginRequest = authService.loginRequest;
 export const registerRequest = authService.registerRequest;
 export const updateProfileRequest = authService.updateProfileRequest;
+export const deleteAccountRequest = authService.deleteAccountRequest;

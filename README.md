@@ -71,7 +71,10 @@ Os identificadores nativos `com.hydrates.mobile` são valores iniciais e devem s
 
 Os perfis EAS estão em `mobile/eas.json`: `preview` gera APK para instalação interna no Android e build interno para iOS; `simulator` gera um app para iOS Simulator; `production` gera Android App Bundle e build iOS de produção. Para usar, instale o EAS CLI, entre na conta Expo, associe o projeto Hydrates a essa conta e execute `eas build --profile preview --platform android` ou `eas build --profile preview --platform ios` na pasta `mobile/`. Builds iOS para aparelho físico exigem as credenciais e o provisionamento Apple apropriados; o perfil de simulador pode ser instalado somente em um Mac com Xcode.
 
-Antes dos builds de distribuição, confirme e atualize `ios.bundleIdentifier` e `android.package` em `mobile/app.json`. Configure `EXPO_PUBLIC_API_URL` no ambiente de build do EAS com a URL HTTPS pública da API; não use `localhost` ou `10.0.2.2` em distribuição. Para testes locais, use a URL de rede acessível pelo aparelho e permita a origem do app na configuração CORS da API.
+Antes dos builds de distribuição, confirme que `ios.bundleIdentifier` e `android.package` em `mobile/app.json` estão disponíveis nas lojas e configure `HYDRATES_STORE_IDS_CONFIRMED=true` no ambiente `production` do EAS. Defina `EXPO_PUBLIC_API_URL` com a URL HTTPS pública da API e `EXPO_PUBLIC_PRIVACY_POLICY_URL` com a URL HTTPS da política publicada; não use `localhost`, IP privado ou domínios de exemplo em distribuição. O hook `eas-build-pre-install` bloqueia builds de produção enquanto esses requisitos não forem atendidos. Para testes locais, use a URL de rede acessível pelo aparelho e permita a origem do app na configuração CORS da API. `mobile/.env.production.example` lista as variáveis esperadas.
+
+O texto inicial para as páginas das lojas e os materiais que ainda dependem dos dados reais de publicação estão em `mobile/STORE_LISTING_DRAFT.md`.
+O inventário técnico para a política de privacidade está em `mobile/PRIVACY_POLICY_DRAFT.md`; ele tem campos pendentes sobre hospedagem, suporte e retenção.
 
 ### Código compartilhado
 
@@ -85,6 +88,8 @@ O workspace `packages/shared` centraliza os tipos da API e os serviços de auten
 | --- | --- | --- |
 | `VITE_API_URL` | URL base da API usada pelo Axios | `http://localhost:8000` |
 | `EXPO_PUBLIC_API_URL` | URL base da API usada pelo app Android/iOS | `http://10.0.2.2:8000` local; HTTPS em produção |
+| `EXPO_PUBLIC_PRIVACY_POLICY_URL` | URL pública da política de privacidade exibida no app mobile | Definir antes da publicação |
+| `HYDRATES_STORE_IDS_CONFIRMED` | Confirma que os identificadores Android/iOS foram verificados nas lojas | `true` somente após a confirmação, no ambiente production do EAS |
 
 Vite incorpora variáveis `VITE_*` ao bundle durante o build. Não coloque senhas, chaves JWT ou outros segredos no frontend.
 
@@ -101,7 +106,7 @@ Vite incorpora variáveis `VITE_*` ao bundle durante o build. Não coloque senha
 | `JWT_ALGORITHM` | Algoritmo de assinatura JWT (o projeto usa `HS256`) |
 | `JWT_EXPIRE_MINUTES` | Duração do token em minutos |
 
-Os arquivos `.env.example` são modelos sem credenciais. `mobile/.env.production.example` mostra o formato esperado para o app publicado; configure o valor real como variável `EXPO_PUBLIC_API_URL` no ambiente `production` do EAS. Não versionamos `.env` com valores reais.
+Os arquivos `.env.example` são modelos sem credenciais. `mobile/.env.production.example` mostra as variáveis esperadas para o app publicado. Configure os valores reais no ambiente `production` do EAS. Não versionamos `.env` com valores reais.
 
 ## Validação
 

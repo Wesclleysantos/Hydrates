@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { loginRequest, updateProfileRequest } from '../services/auth'
+import { deleteAccountRequest, loginRequest, updateProfileRequest } from '../services/auth'
 import { clearSession, readSession, saveSession } from '../services/authStorage'
 import type { AuthenticatedUser, StoredSession } from '../types/auth'
 
@@ -9,6 +9,7 @@ type AuthContextValue = {
   isAuthenticated: boolean
   login: (email: string, senha: string) => Promise<void>
   updateProfile: (nome: string, email: string) => Promise<void>
+  deleteAccount: (senha: string) => Promise<void>
   logout: () => void
 }
 
@@ -36,6 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveSession(nextSession)
     setSession(nextSession)
   }, [session])
+
+  const deleteAccount = useCallback(async (senha: string) => {
+    await deleteAccountRequest({ senha })
+    logout()
+  }, [logout])
 
   useEffect(() => {
     const handleUnauthorized = () => logout()
@@ -65,8 +71,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAuthenticated: session !== null,
     login,
     updateProfile,
+    deleteAccount,
     logout,
-  }), [session, login, updateProfile, logout])
+  }), [session, login, updateProfile, deleteAccount, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

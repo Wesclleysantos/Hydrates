@@ -1,6 +1,7 @@
 import type { AxiosInstance } from 'axios';
 import type {
   AuthenticatedUser,
+  DeleteAccountPayload,
   LoginResponse,
   RegisterPayload,
   RegisterResponse,
@@ -22,6 +23,10 @@ export function createAuthService(api: AxiosInstance) {
     async updateProfileRequest(payload: UpdateProfilePayload): Promise<AuthenticatedUser> {
       const { data } = await api.put<AuthenticatedUser>('/usuarios/me', payload);
       return data;
+    },
+
+    async deleteAccountRequest(payload: DeleteAccountPayload): Promise<void> {
+      await api.delete<void>('/usuarios/me', { data: payload });
     },
   };
 }
