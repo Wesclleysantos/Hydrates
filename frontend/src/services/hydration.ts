@@ -1,5 +1,5 @@
 import { api } from './api'
-import type { Beverage, ConsumptionResponse, DailyProgress } from '../types/hydration'
+import type { Beverage, ConsumptionResponse, DailyGoalResponse, DailyProgress } from '../types/hydration'
 
 export async function listBeverages(): Promise<Beverage[]> {
   const { data } = await api.get<Beverage[]>('/bebidas')
@@ -8,6 +8,11 @@ export async function listBeverages(): Promise<Beverage[]> {
 
 export async function getDailyProgress(): Promise<DailyProgress> {
   const { data } = await api.get<DailyProgress>('/metas/progresso')
+  return data
+}
+
+export async function setDailyGoal(quantidade_ml: number): Promise<DailyGoalResponse> {
+  const { data } = await api.put<DailyGoalResponse>('/metas', { quantidade_ml })
   return data
 }
 

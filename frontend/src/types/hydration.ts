@@ -16,6 +16,13 @@ export type DailyProgress = {
   mensagem?: string
 }
 
+export type DailyGoalResponse = {
+  id: number
+  usuario_id: number
+  quantidade_ml: number
+  data_meta: string
+}
+
 export type ConsumptionResponse = {
   id: number
   usuario_id: number
