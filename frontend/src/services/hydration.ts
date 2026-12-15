@@ -1,64 +1,17 @@
-import { api } from './api'
-import type { Achievement, Beverage, BeverageMutationResponse, ConsumptionHistory, ConsumptionResponse, DailyGoalResponse, DailyProgress, ReminderAgenda, UnlockedAchievement, UpdateHydrationSettings, UserHydrationSettings } from '../types/hydration'
+import { createHydrationService } from '@hydrates/shared';
+import { api } from './api';
 
-export async function listBeverages(): Promise<Beverage[]> {
-  const { data } = await api.get<Beverage[]>('/bebidas')
-  return data
-}
+const hydrationService = createHydrationService(api);
 
-export async function createBeverage(nome: string, fator_hidratacao: number): Promise<BeverageMutationResponse> {
-  const { data } = await api.post<BeverageMutationResponse>('/bebidas', { nome, fator_hidratacao })
-  return data
-}
-
-export async function removeBeverage(bebidaId: number): Promise<BeverageMutationResponse> {
-  const { data } = await api.delete<BeverageMutationResponse>(`/bebidas/${bebidaId}`)
-  return data
-}
-
-export async function getDailyProgress(): Promise<DailyProgress> {
-  const { data } = await api.get<DailyProgress>('/metas/progresso')
-  return data
-}
-
-export async function setDailyGoal(quantidade_ml: number): Promise<DailyGoalResponse> {
-  const { data } = await api.put<DailyGoalResponse>('/metas', { quantidade_ml })
-  return data
-}
-
-export async function registerConsumption(bebida_id: number, quantidade_ml: number): Promise<ConsumptionResponse> {
-  const { data } = await api.post<ConsumptionResponse>('/consumos', { bebida_id, quantidade_ml })
-  return data
-}
-
-export async function getConsumptionHistory(dataInicio: string, dataFim: string): Promise<ConsumptionHistory> {
-  const { data } = await api.get<ConsumptionHistory>('/consumos/resumo', {
-    params: { data_inicio: dataInicio, data_fim: dataFim },
-  })
-  return data
-}
-
-export async function getActiveAchievements(): Promise<Achievement[]> {
-  const { data } = await api.get<Achievement[]>('/conquistas/')
-  return data
-}
-
-export async function getUnlockedAchievements(): Promise<UnlockedAchievement[]> {
-  const { data } = await api.get<UnlockedAchievement[]>('/conquistas/usuario')
-  return data
-}
-
-export async function getHydrationSettings(): Promise<UserHydrationSettings> {
-  const { data } = await api.get<UserHydrationSettings>('/configuracoes')
-  return data
-}
-
-export async function updateHydrationSettings(settings: UpdateHydrationSettings): Promise<UserHydrationSettings> {
-  const { data } = await api.put<UserHydrationSettings>('/configuracoes', settings)
-  return data
-}
-
-export async function getReminderAgenda(): Promise<ReminderAgenda> {
-  const { data } = await api.get<ReminderAgenda>('/configuracoes/lembretes/agenda')
-  return data
-}
+export const listBeverages = hydrationService.listBeverages;
+export const createBeverage = hydrationService.createBeverage;
+export const removeBeverage = hydrationService.removeBeverage;
+export const getDailyProgress = hydrationService.getDailyProgress;
+export const setDailyGoal = hydrationService.setDailyGoal;
+export const registerConsumption = hydrationService.registerConsumption;
+export const getConsumptionHistory = hydrationService.getConsumptionHistory;
+export const getActiveAchievements = hydrationService.getActiveAchievements;
+export const getUnlockedAchievements = hydrationService.getUnlockedAchievements;
+export const getHydrationSettings = hydrationService.getHydrationSettings;
+export const updateHydrationSettings = hydrationService.updateHydrationSettings;
+export const getReminderAgenda = hydrationService.getReminderAgenda;

@@ -1,17 +1,8 @@
-import { api } from './api'
-import type { AuthenticatedUser, LoginResponse, RegisterPayload, RegisterResponse, UpdateProfilePayload } from '../types/auth'
+import { createAuthService } from '@hydrates/shared';
+import { api } from './api';
 
-export async function loginRequest(email: string, senha: string): Promise<LoginResponse> {
-  const { data } = await api.post<LoginResponse>('/usuarios/login', { email, senha })
-  return data
-}
+const authService = createAuthService(api);
 
-export async function registerRequest(payload: RegisterPayload): Promise<RegisterResponse> {
-  const { data } = await api.post<RegisterResponse>('/usuarios', payload)
-  return data
-}
-
-export async function updateProfileRequest(payload: UpdateProfilePayload): Promise<AuthenticatedUser> {
-  const { data } = await api.put<AuthenticatedUser>('/usuarios/me', payload)
-  return data
-}
+export const loginRequest = authService.loginRequest;
+export const registerRequest = authService.registerRequest;
+export const updateProfileRequest = authService.updateProfileRequest;

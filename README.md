@@ -41,13 +41,12 @@ A API fica em `http://localhost:8000`; a documentação interativa fica em `http
 
 ### Frontend
 
-Em outro terminal, na raiz do repositório:
+Em outro terminal, na raiz do repositório. As dependências de frontend, mobile e código compartilhado são instaladas juntas pelo workspace npm:
 
 ```powershell
-cd frontend
 npm ci
-Copy-Item .env.example .env
-npm run dev
+Copy-Item frontend\.env.example frontend\.env
+npm run web:dev
 ```
 
 Abra `http://localhost:5173`. `VITE_API_URL` deve apontar para a raiz da API, sem acrescentar uma rota específica.
@@ -57,17 +56,26 @@ Abra `http://localhost:5173`. `VITE_API_URL` deve apontar para a raiz da API, se
 O app Expo fica em `mobile/` e mantém o frontend web atual separado. Ele usa Expo Router e TypeScript e oferece suporte ao Android, iOS e web.
 
 ```powershell
-cd mobile
 npm ci
-Copy-Item .env.example .env
-npm start
+Copy-Item mobile\.env.example mobile\.env
+npm run mobile:start
 ```
 
-No Expo Go, leia o QR code com o aparelho. Para executar em Android/iOS, use `npm run android` ou `npm run ios` com o emulador/dispositivo configurado. O desenvolvimento e a compilação local de iOS nativo requerem macOS; no Windows, use um iPhone com Expo Go ou um serviço de build remoto. `npm run web` inicia a versão web do app Expo para desenvolvimento; a aplicação web principal continua em `frontend/`.
+No Expo Go, leia o QR code com o aparelho. Para executar em Android/iOS, use `npm run mobile:android` ou `npm run mobile:ios` com o emulador/dispositivo configurado. O desenvolvimento e a compilação local de iOS nativo requerem macOS; no Windows, use um iPhone com Expo Go ou um serviço de build remoto. `npm run mobile:web` inicia a versão web do app Expo para desenvolvimento; a aplicação web principal continua em `frontend/`.
 
-`EXPO_PUBLIC_API_URL` é a futura URL base para as chamadas do app móvel. O exemplo aponta para o Android Emulator (`10.0.2.2`); em um aparelho físico, use o endereço IP local acessível do computador. Em iOS Simulator, normalmente use `http://localhost:8000`. Use uma URL HTTPS em produção. A integração móvel com a API ainda não foi implementada.
+`EXPO_PUBLIC_API_URL` é a URL base usada pelo Axios no app móvel. O exemplo aponta para o Android Emulator (`10.0.2.2`); em um aparelho físico, use o endereço IP local acessível do computador. Em iOS Simulator, normalmente use `http://localhost:8000`. Use uma URL HTTPS em produção. Login, cadastro, sessão, painel, histórico, metas, conquistas e configurações já consomem os serviços compartilhados com o frontend web. No Android/iOS, os lembretes configurados são agendados como notificações locais do dispositivo. A versão Expo para web pode exigir que a origem local usada pelo Metro esteja permitida em `CORS_ORIGINS` no backend; o frontend web principal continua sendo o Vite em `frontend/`.
 
 Os identificadores nativos `com.hydrates.mobile` são valores iniciais e devem ser confirmados antes de publicar nas lojas. Os ícones ainda são os assets provisórios do template Expo.
+
+#### Builds nativos
+
+Os perfis EAS estão em `mobile/eas.json`: `preview` gera APK para instalação interna no Android e build interno para iOS; `simulator` gera um app para iOS Simulator; `production` gera Android App Bundle e build iOS de produção. Para usar, instale o EAS CLI, entre na conta Expo, associe o projeto Hydrates a essa conta e execute `eas build --profile preview --platform android` ou `eas build --profile preview --platform ios` na pasta `mobile/`. Builds iOS para aparelho físico exigem as credenciais e o provisionamento Apple apropriados; o perfil de simulador pode ser instalado somente em um Mac com Xcode.
+
+Antes dos builds de distribuição, confirme e atualize `ios.bundleIdentifier` e `android.package` em `mobile/app.json`. Configure `EXPO_PUBLIC_API_URL` no ambiente de build do EAS com a URL HTTPS pública da API; não use `localhost` ou `10.0.2.2` em distribuição. Para testes locais, use a URL de rede acessível pelo aparelho e permita a origem do app na configuração CORS da API.
+
+### Código compartilhado
+
+O workspace `packages/shared` centraliza os tipos da API e os serviços de autenticação e hidratação. Cada app passa sua própria instância Axios para esses serviços, permitindo adaptar autenticação e armazenamento de sessão a cada plataforma.
 
 ## Variáveis de ambiente
 
@@ -102,11 +110,12 @@ Backend, a partir da pasta `backend/`:
 python -m pytest -q
 ```
 
-Frontend, a partir da pasta `frontend/`:
+Frontend e app móvel, a partir da raiz do repositório:
 
 ```powershell
-npm run build
-npm run preview
+npm run web:build
+npm run web:preview
+npm run mobile:typecheck
 ```
 
 O build de produção fica em `frontend/dist/`. `preview` serve esse build localmente para inspeção.
@@ -117,7 +126,7 @@ O build de produção fica em `frontend/dist/`. `preview` serve esse build local
 2. Defina `APP_ENV=production`, `APP_DEBUG=false`, `JWT_SECRET_KEY` com um segredo aleatório exclusivo e `CORS_ORIGINS` com a origem HTTPS pública do frontend. `CORS_ORIGINS` aceita várias origens separadas por vírgula. O padrão do código é somente localhost para desenvolvimento.
 3. Use `backend/.env.production.example` como referência para as variáveis da API e `frontend/.env.production.example` para a URL pública da API. Os exemplos contêm placeholders: substitua-os no provedor de hospedagem e não os publique como configuração real.
 4. Faça backup do banco antes de executar `python migrate.py` no ambiente de produção.
-5. Configure `VITE_API_URL` no ambiente de build do frontend e execute `npm ci && npm run build`. Hospede o conteúdo de `frontend/dist/` em um servidor HTTPS que encaminhe rotas desconhecidas para `index.html` (fallback de SPA necessário ao React Router).
+5. Configure `VITE_API_URL` no ambiente de build do frontend e execute `npm ci && npm run web:build` na raiz. Hospede o conteúdo de `frontend/dist/` em um servidor HTTPS que encaminhe rotas desconhecidas para `index.html` (fallback de SPA necessário ao React Router).
 6. Publique a API atrás de HTTPS usando um servidor ASGI, como Uvicorn, conforme o comando de produção do provedor. Não use `--reload` em produção.
 7. Confirme o preflight CORS e os fluxos autenticados no domínio publicado. A autenticação atual envia JWT como Bearer e mantém a sessão no `localStorage`; use HTTPS e uma política CSP adequada no host.
 

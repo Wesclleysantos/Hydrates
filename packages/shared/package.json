@@ -1,0 +1,14 @@
+{
+  "name": "@hydrates/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types/auth": "./src/types/auth.ts",
+    "./types/hydration": "./src/types/hydration.ts"
+  },
+  "dependencies": {
+    "axios": "^1.7.9"
+  }
+}
