@@ -12,7 +12,7 @@ type ScreenLayoutProps = {
 export default function ScreenLayout({ eyebrow, title, description, children }: ScreenLayoutProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={styles.brandRow}>
           <View style={styles.brandMark}><View style={styles.drop} /></View>
           <Text style={styles.brand}>hydrates</Text>

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Beverage, DailyProgress } from '@hydrates/shared';
 import ScreenLayout from '@/components/ScreenLayout';
@@ -22,7 +23,7 @@ export default function TodayScreen() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  async function loadDashboard() {
+  const loadDashboard = useCallback(async () => {
     setIsLoading(true);
     try {
       const [availableBeverages, dailyProgress] = await Promise.all([
@@ -38,9 +39,9 @@ export default function TodayScreen() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, []);
 
-  useEffect(() => { void loadDashboard(); }, []);
+  useFocusEffect(useCallback(() => { void loadDashboard(); }, [loadDashboard]));
 
   async function handleRegister() {
     setError('');

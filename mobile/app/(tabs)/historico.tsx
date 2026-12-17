@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ConsumptionHistory } from '@hydrates/shared';
 import ScreenLayout from '@/components/ScreenLayout';
@@ -26,7 +27,7 @@ export default function HistoryScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let active = true;
     const end = new Date();
     const start = new Date(end);
@@ -37,7 +38,7 @@ export default function HistoryScreen() {
       .catch((requestError: unknown) => { if (active) setError(getApiErrorMessage(requestError, 'Não foi possível carregar o histórico.')); })
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
-  }, [days]);
+  }, [days]));
 
   const byDate = new Map<string, DaySummary>();
   history?.bebidas.forEach((beverage) => beverage.dias.forEach((day) => {

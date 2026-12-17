@@ -65,6 +65,16 @@ No Expo Go, leia o QR code com o aparelho. Para executar em Android/iOS, use `np
 
 `EXPO_PUBLIC_API_URL` é a URL base usada pelo Axios no app móvel. O exemplo aponta para o Android Emulator (`10.0.2.2`); em um aparelho físico, use o endereço IP local acessível do computador. Em iOS Simulator, normalmente use `http://localhost:8000`. Use uma URL HTTPS em produção. Login, cadastro, sessão, painel, histórico, metas, conquistas e configurações já consomem os serviços compartilhados com o frontend web. No Android/iOS, os lembretes configurados são agendados como notificações locais do dispositivo. A versão Expo para web pode exigir que a origem local usada pelo Metro esteja permitida em `CORS_ORIGINS` no backend; o frontend web principal continua sendo o Vite em `frontend/`.
 
+#### Emulador Android no notebook
+
+Com o Android SDK, o emulador e o AVD `Hydrates_Pixel_API_35` instalados, execute na raiz
+
+```powershell
+npm run mobile:emulator
+```
+
+O comando inicia o AVD e o Expo Go, usa `http://10.0.2.2:8000` para a API e inicia a API local se ela ainda não estiver ativa. O MySQL precisa estar disponível. A configuração local de `mobile/.env` permanece intacta. Use `Ctrl+C` para encerrar o Expo e a API iniciada pelo comando. A janela do emulador pode ser fechada separadamente.
+
 Os identificadores nativos `com.hydrates.mobile` são valores iniciais e devem ser confirmados antes de publicar nas lojas. Os ícones do app usam a identidade de gota do Hydrates; `node mobile/scripts/generate-brand-icons.cjs` os recria sem dependências adicionais.
 
 #### Builds nativos

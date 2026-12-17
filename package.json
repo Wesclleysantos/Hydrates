@@ -7,13 +7,14 @@
     "packages/shared"
   ],
   "scripts": {
-    "web:dev": "npm run dev --workspace=hydrates-frontend",
+    "web:dev": "npm run dev --workspace=hydrates-frontend --",
     "web:build": "npm run build --workspace=hydrates-frontend",
     "web:preview": "npm run preview --workspace=hydrates-frontend",
-    "mobile:start": "npm run start --workspace=hydrates-mobile",
-    "mobile:android": "npm run android --workspace=hydrates-mobile",
-    "mobile:ios": "npm run ios --workspace=hydrates-mobile",
-    "mobile:web": "npm run web --workspace=hydrates-mobile",
+    "mobile:start": "npm run start --workspace=hydrates-mobile --",
+    "mobile:android": "npm run android --workspace=hydrates-mobile --",
+    "mobile:ios": "npm run ios --workspace=hydrates-mobile --",
+    "mobile:web": "npm run web --workspace=hydrates-mobile --",
+    "mobile:emulator": "node mobile/scripts/start-android-emulator.cjs",
     "mobile:typecheck": "npm run typecheck --workspace=hydrates-mobile"
   }
 }

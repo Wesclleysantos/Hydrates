@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { DailyProgress } from '@hydrates/shared';
 import ScreenLayout from '@/components/ScreenLayout';
@@ -17,7 +18,7 @@ export default function GoalsScreen() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  async function loadProgress() {
+  const loadProgress = useCallback(async () => {
     try {
       const current = await hydrationService.getDailyProgress();
       setProgress(current);
@@ -28,9 +29,9 @@ export default function GoalsScreen() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, []);
 
-  useEffect(() => { void loadProgress(); }, []);
+  useFocusEffect(useCallback(() => { void loadProgress(); }, [loadProgress]));
 
   async function saveGoal() {
     setError('');

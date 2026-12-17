@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Achievement, UnlockedAchievement } from '@hydrates/shared';
 import ScreenLayout from '@/components/ScreenLayout';
@@ -15,14 +16,14 @@ export default function AchievementsScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let active = true;
     Promise.all([hydrationService.getActiveAchievements(), hydrationService.getUnlockedAchievements()])
       .then(([all, earned]) => { if (active) { setAchievements(all); setUnlocked(earned); setError(''); } })
       .catch((requestError: unknown) => { if (active) setError(getApiErrorMessage(requestError, 'Não foi possível carregar as conquistas.')); })
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, []));
 
   const earnedIds = new Set(unlocked.map((item) => item.conquista_id));
   const visibleAchievements = achievements.filter((item) => {

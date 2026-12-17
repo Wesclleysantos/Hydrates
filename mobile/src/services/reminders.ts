@@ -4,8 +4,18 @@ import * as Notifications from 'expo-notifications';
 const CHANNEL_ID = 'hydration-reminders';
 const MAX_DAILY_NOTIFICATIONS = 60;
 
+async function ensureAndroidChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: 'Lembretes de hidratação',
+    importance: Notifications.AndroidImportance.DEFAULT,
+    sound: 'default',
+  });
+}
+
 export async function getReminderPermission(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
+  await ensureAndroidChannel();
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   const requested = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowBadge: false, allowSound: true } });
@@ -22,11 +32,7 @@ export async function scheduleHydrationReminders(times: string[]): Promise<numbe
     throw new Error(`A agenda tem ${times.length} horários. Aumente o intervalo para manter até ${MAX_DAILY_NOTIFICATIONS} notificações diárias.`);
   }
 
-  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Lembretes de hidratação',
-    importance: Notifications.AndroidImportance.DEFAULT,
-    sound: 'default',
-  });
+  await ensureAndroidChannel();
   await Notifications.cancelAllScheduledNotificationsAsync();
 
   for (const time of times) {
