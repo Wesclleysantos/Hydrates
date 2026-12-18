@@ -14,7 +14,7 @@
     "mobile:android": "npm run android --workspace=hydrates-mobile --",
     "mobile:ios": "npm run ios --workspace=hydrates-mobile --",
     "mobile:web": "npm run web --workspace=hydrates-mobile --",
-    "mobile:emulator": "node mobile/scripts/start-android-emulator.cjs",
+    "mobile:device": "node mobile/scripts/start-expo-device.cjs",
     "mobile:typecheck": "npm run typecheck --workspace=hydrates-mobile"
   }
 }

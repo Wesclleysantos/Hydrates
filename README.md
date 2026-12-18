@@ -61,19 +61,23 @@ Copy-Item mobile\.env.example mobile\.env
 npm run mobile:start
 ```
 
-No Expo Go, leia o QR code com o aparelho. Para executar em Android/iOS, use `npm run mobile:android` ou `npm run mobile:ios` com o emulador/dispositivo configurado. O desenvolvimento e a compilação local de iOS nativo requerem macOS; no Windows, use um iPhone com Expo Go ou um serviço de build remoto. `npm run mobile:web` inicia a versão web do app Expo para desenvolvimento; a aplicação web principal continua em `frontend/`.
+No Expo Go, leia o QR code com o aparelho. Para testar em um celular físico, use o procedimento de rede local abaixo. A compilação local de iOS nativo requer macOS. `npm run mobile:web` inicia a versão web do app Expo para desenvolvimento, e a aplicação web principal continua em `frontend/`.
 
-`EXPO_PUBLIC_API_URL` é a URL base usada pelo Axios no app móvel. O exemplo aponta para o Android Emulator (`10.0.2.2`); em um aparelho físico, use o endereço IP local acessível do computador. Em iOS Simulator, normalmente use `http://localhost:8000`. Use uma URL HTTPS em produção. Login, cadastro, sessão, painel, histórico, metas, conquistas e configurações já consomem os serviços compartilhados com o frontend web. No Android/iOS, os lembretes configurados são agendados como notificações locais do dispositivo. A versão Expo para web pode exigir que a origem local usada pelo Metro esteja permitida em `CORS_ORIGINS` no backend; o frontend web principal continua sendo o Vite em `frontend/`.
+`EXPO_PUBLIC_API_URL` é a URL base usada pelo Axios no app móvel. No aparelho físico, informe o endereço IP local acessível do computador. Use uma URL HTTPS em produção. Login, cadastro, sessão, painel, histórico, metas, conquistas e configurações já consomem os serviços compartilhados com o frontend web. No Android/iOS, os lembretes configurados são agendados como notificações locais do dispositivo. A versão Expo para web pode exigir que a origem local usada pelo Metro esteja permitida em `CORS_ORIGINS` no backend. O frontend web principal continua sendo o Vite em `frontend/`.
 
-#### Emulador Android no notebook
+#### Expo Go no celular físico
 
-Com o Android SDK, o emulador e o AVD `Hydrates_Pixel_API_35` instalados, execute na raiz
+Conecte o celular e o notebook à mesma rede Wi-Fi. Com o MySQL disponível, execute na raiz
 
 ```powershell
-npm run mobile:emulator
+npm run mobile:device
 ```
 
-O comando inicia o AVD e o Expo Go, usa `http://10.0.2.2:8000` para a API e inicia a API local se ela ainda não estiver ativa. O MySQL precisa estar disponível. A configuração local de `mobile/.env` permanece intacta. Use `Ctrl+C` para encerrar o Expo e a API iniciada pelo comando. A janela do emulador pode ser fechada separadamente.
+O comando detecta o IPv4 local, inicia ou reutiliza a API na porta 8000 e inicia o Expo Go na porta 8081. Ele gera `mobile/.expo/device-qr.svg`; abra esse arquivo no notebook e escaneie com o celular. A URL `exp://` também aparece no terminal. O IP da API é aplicado apenas a essa execução e `mobile/.env` permanece intacto. A API iniciada pelo comando escuta no IP de rede escolhido.
+
+Se houver várias redes, escolha o IPv4 do Wi-Fi com `npm run mobile:device -- --ip 192.168.100.84`. Para conferir o endereço e os serviços sem iniciá-los, use `npm run mobile:device -- --check`. Use `--clear` para limpar o cache do Expo. `Ctrl+C` encerra o Expo e a API iniciada pelo comando.
+
+No iPhone, permita o acesso à rede local para o Expo Go e use a mesma conta Expo no celular e no terminal se solicitado. No Windows, permita as portas TCP 8000 e 8081 somente para a rede local confiável. Redes de convidados podem impedir a comunicação entre dispositivos. O comando não altera o firewall nem publica a API na internet.
 
 Os identificadores nativos `com.hydrates.mobile` são valores iniciais e devem ser confirmados antes de publicar nas lojas. Os ícones do app usam a identidade de gota do Hydrates; `node mobile/scripts/generate-brand-icons.cjs` os recria sem dependências adicionais.
 
@@ -97,7 +101,7 @@ O workspace `packages/shared` centraliza os tipos da API e os serviços de auten
 | Variável | Uso | Exemplo local |
 | --- | --- | --- |
 | `VITE_API_URL` | URL base da API usada pelo Axios | `http://localhost:8000` |
-| `EXPO_PUBLIC_API_URL` | URL base da API usada pelo app Android/iOS | `http://10.0.2.2:8000` local; HTTPS em produção |
+| `EXPO_PUBLIC_API_URL` | URL base da API usada pelo app Android/iOS | `http://192.168.1.10:8000` local; HTTPS em produção |
 | `EXPO_PUBLIC_PRIVACY_POLICY_URL` | URL pública da política de privacidade exibida no app mobile | Definir antes da publicação |
 | `HYDRATES_STORE_IDS_CONFIRMED` | Confirma que os identificadores Android/iOS foram verificados nas lojas | `true` somente após a confirmação, no ambiente production do EAS |
 

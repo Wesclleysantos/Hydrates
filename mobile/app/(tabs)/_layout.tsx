@@ -30,7 +30,7 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: '#16877c',
         tabBarInactiveTintColor: '#82938f',
-        tabBarIcon: ({ color, focused }) => <Ionicons name={(icons[route.name] ?? icons.index)[focused ? 1 : 0]} size={22} color={color} />,
+        tabBarIcon: ({ color, focused }) => <Ionicons name={(icons[route.name] ?? icons.index)[focused ? 1 : 0]} size={22} color={typeof color === 'string' ? color : (focused ? '#16877c' : '#82938f')} />,
         tabBarStyle: {
           height: 56 + insets.bottom,
           paddingTop: 6,
